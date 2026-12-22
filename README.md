@@ -3,7 +3,7 @@
 
 
 # Arcadia
-Arcadia is an emulation console built on an old laptop’s motherboard that runs games from Retroarch's cores. The custom controller connects to the mother board using a wired Raspberry Pi Pico based controller made on an XBOX controller layout. The end goal of Arcadia is to make games of various retro consoles playable at a single machine using any controller.
+Arcadia is an emulation console that runs games from Retroarch's cores. The custom controller connects using a wired Raspberry Pi Pico based controller made on an XBOX controller layout. The end goal of Arcadia is to make games of various retro consoles playable at a single app using any controller(tho we made our own too).
 
 It supports the following consoles:-
 - SNES
@@ -45,17 +45,15 @@ https://github.com/user-attachments/assets/efa5a282-93ec-4039-b4d3-f5487ecb250c
 
 ## Controller Images
 
-**Controller Cad(1st week)**
+**Controller Cad(First Development)**
 <img width="1150" height="747" alt="image" src="https://github.com/user-attachments/assets/34bf74c8-6391-4a58-8f68-003fc5ddf4bf" />
 
-**Controller Cad(2nd week)**
+**Controller Cad(Second Development)**
 <img width="1917" height="1073" alt="image" src="https://github.com/user-attachments/assets/cb42962f-0c39-4f65-bcbf-1d1645b05241" />
 
-**Controller Cad**(3rdweek)
+**Controller Cad**(Final Design)
 <img width="872" height="570" alt="image" src="https://github.com/user-attachments/assets/39e0e65f-c704-4f75-b464-67a0c22d6349" />
 ![Uploading image.png…]()
-
-
 
 pcb mount (to clean up after i learn form modelling)
 ## Controller Description
