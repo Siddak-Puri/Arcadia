@@ -1,4 +1,5 @@
 #modules
+import json
 import webview
 from datetime import datetime
 import subprocess
@@ -7,10 +8,34 @@ from pathlib import Path
 #PathLib(refer to test_scanner.py)
 BASE_DIR = Path(__file__).resolve().parent
 ROM_DIR = BASE_DIR / "roms"
+
 htmlFile = BASE_DIR / "UI" / "index.html"
-RETROARCH_DIR = Path("D:/Projects/RetroArch")
-RETROARCH_EXE = RETROARCH_DIR / "retroarch.exe"
-CORES_DIR = RETROARCH_DIR / "CORES"
+
+RETROARCH_DIR = Path("D:/Projects/For Embassy/Arcadia/RetroArch")
+
+SETTINGS_FILE = BASE_DIR / "settings.json"
+DEFAULTS = {"volume": 80, "fullscreen": False, "skip_intro": False, "rom_dir": str(ROM_DIR), "retroarch_dir": str(RETROARCH_DIR)}
+
+def load_settings():
+    data = dict(DEFAULTS)
+    if SETTINGS_FILE.exists():
+        try:
+            data.update(json.loads(SETTINGS_FILE.read_text(encoding="utf-8")))
+        except ValueError:
+            pass
+    return data
+
+def write_settings(new_data):
+    data = load_settings()
+    data.update(new_data)
+    SETTINGS_FILE.write_text(json.dumps(data,indent=2),encoding="utf-8")
+
+def folder_setting(key,default):
+    saved = load_settings().get(key)
+    if saved and Path(saved).is_dir():
+        return Path(saved)
+    return default
+
 
 CORES = {
     "snes":"snes9x_libretro.dll",
@@ -30,17 +55,18 @@ CORES = {
     "psp":"ppsspp_libretro.dll",
     "ps2":"pcsx2_libretro.dll"
 }
+
 # Launcher
 class launcherApi:
     def get_games(self):
+        rom_dir = folder_setting("rom_dir",ROM_DIR)
         games_list = []
+        if not rom_dir.is_dir():
+            return games_list
 
-        for file in ROM_DIR.rglob("*"):
-
-            if file.is_file():
-
-                extension = file.parent.name.lower()
-                if extension in CORES:
+        for file in rom_dir.rglob("*"):
+            extension = file.parent.name.lower()
+            if file.is_file() and extension in CORES:
                     games_list.append({
                         "title": file.stem,
                         "system": extension,
@@ -53,19 +79,36 @@ class launcherApi:
         core_file = CORES.get(extension)
         if not core_file:
             return
-        
-        core_path = CORES_DIR / core_file
+
+        retroarch_dir = folder_setting("retroarch_dir",RETROARCH_DIR)
+        retroarch_exe = retroarch_dir / "retroarch.exe"
+        cores_dir = retroarch_dir / "CORES"
+        core_path = cores_dir / core_file
         cmd = [
-            str(RETROARCH_EXE), "-L", str(core_path),rom_path,"-f"
+            str(retroarch_exe), "-L", str(core_path),rom_path,"-f"
         ]
 
         subprocess.run(cmd)
 
-    def shutdown(self):
-        subprocess.run(["sudo","poweroff"])
+    def get_settings(self):
+        return load_settings()
 
-    def reboot(self):
-        subprocess.run(["sudo","reboot"])
+    def save_settings(self, data):
+        write_settings(data)
+
+    def toggle_fullscreen(self):
+        webview.windows[0].toggle_fullscreen()
+
+    def pick_rom_folder(self):
+        result = webview.windows[0].create_file_dialog(webview.FileDialog.FOLDER)
+        return result[0] if result else None
+    
+
+    #def shutdown(self):
+       # subprocess.run(["sudo","poweroff"])
+
+   # def reboot(self):
+        #subprocess.run(["sudo","reboot"])
 
                 #the code block below are kept because of fraud checks, the block is no more in use due to iso conflicts
                 #emulatorName = None
@@ -96,14 +139,16 @@ class launcherApi:
                     #print(f"Title:{game['title']}, Console:{game['system']}")
 
 #WebView
-api = launcherApi()
 
+settings = load_settings()
 window = webview.create_window(
     title = "Arcadia",
     url= str(htmlFile),
-    width = 800,
-    height = 600,
-    js_api = api
+    width=1440, height=1024,
+    min_size=(720, 512),
+    background_color="#000000",
+    js_api = launcherApi(),
+    fullscreen=settings["fullscreen"],
 )
 
 webview.start(debug=True)
