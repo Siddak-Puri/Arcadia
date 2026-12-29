@@ -41,6 +41,8 @@ CORES = {
     "snes":"snes9x_libretro.dll",
     "nes":"nestopia_libretro.dll",
     "n64":"mupen64plus_next_libretro.dll",
+    "gb": "mgba_libretro.dll",
+    "gbc": "mgba_libretro.dll",
     "gba":"mgba_libretro.dll",
     "nds":"melonds_libretro.dll",
     "wii":"dolphin_libretro.dll",
@@ -56,6 +58,37 @@ CORES = {
     "ps2":"pcsx2_libretro.dll"
 }
 
+EXTENSIONS = {
+    "snes":[".sfc",".smc",".swc",".fig",".zip"],
+    "nes":[".fds",".nes",".unf",".unif",".zip"],
+    "n64":[".z64",".n64",".v64",".zip"],
+    "gb":[".gb",".zip"],
+    "gbc":[".gbc",".zip"],
+    "gba":[".gba",".zip"],
+    "nds":[".nds",".zip"],
+    "wii":[".iso",".wbfs",".rvz",".wad",".gcz"],
+    "gamecube":[".iso",".gcm",".gcz",".rvz",".ciso"],
+    "cps3":[".zip"],
+    "dreamcast":[".gdi",".cdi",".chd",".cue",".m3u"],
+    "32x":[".32x",".zip"],
+    "genesis":[".md",".gen",".smd",".bin",".zip"],
+    "megadrive":[".md",".gen",".smd",".bin",".zip"],
+    "saturn":[".cue",".chd",".ccd",".m3u"],
+    "ps":[".cue",".chd",".pbp",".m3u",".ccd"],
+    "psp":[".iso",".cso",".pbp"],
+    "ps2":[".iso",".cso",".chd"]
+}
+
+COVER_IMAGES = [".png",".jpg",".jpeg",".webp"]
+
+def find_cover(system_dir,title):
+    covers_dir = system_dir / "covers"
+    for cover_type in COVER_IMAGES:
+        cover  = covers_dir / (title + cover_type)
+        if cover.is_file():
+            return str(cover.resolve())
+    return 
+
 # Launcher
 class launcherApi:
     def get_games(self):
@@ -64,13 +97,18 @@ class launcherApi:
         if not rom_dir.is_dir():
             return games_list
 
-        for file in rom_dir.rglob("*"):
-            extension = file.parent.name.lower()
-            if file.is_file() and extension in CORES:
+        for system in CORES:
+            system_dir = rom_dir / system
+            if not system_dir.is_dir():
+                continue
+            
+            for file in system_dir.rglob("*"):
+                if file.is_file() and file.suffix.lower() in EXTENSIONS[system]:
                     games_list.append({
                         "title": file.stem,
-                        "system": extension,
-                        "path" : str(file.resolve())
+                        "system": system,
+                        "path" : str(file.resolve()),
+                        "cover": find_cover(system_dir,file.stem)
                     })
         return games_list
             
